@@ -1,0 +1,139 @@
+       IDENTIFICATION DIVISION.                                         
+       PROGRAM-ID. COBEX04.                                             
+       AUTHOR.  TEKMFDEV.                                               
+       ENVIRONMENT DIVISION.                                            
+       INPUT-OUTPUT SECTION.                                            
+       FILE-CONTROL.                                                    
+      *INPUT FILE                                                       
+           SELECT TI001-INPUT ASSIGN TO INPKSDS                         
+              ORGANIZATION IS INDEXED                                   
+              ACCESS MODE IS DYNAMIC                                    
+              RECORD KEY IS TI001-ACC-NUM                               
+              FILE STATUS IS WS-FILE-STATUS1.                           
+       DATA DIVISION.                                                   
+       FILE SECTION.                                                    
+       FD TI001-INPUT.                                                  
+       01 TI001-INPUT-RECORD.                                           
+          05 TI001-ACC-NUM PIC X(10).                                   
+          05 FILLER PIC X(01).                                          
+          05 TI001-ACC-NAME PIC X(20).                                  
+          05 FILLER PIC X(01).                                          
+          05 TI001-ACC-TYPE PIC X(10).                                  
+          05 FILLER PIC X(01).                                          
+          05 TI001-CREDIT-REPORT PIC A(10).                             
+          05 FILLER PIC X(01).                                          
+          05 TI001-LOAN-AMOUNT PIC 9(5).                                
+          05 FILLER PIC X(01).                                          
+          05 TI001-CURR-BAL PIC 9(6).                                   
+          05 FILLER PIC X(14).                                          
+       WORKING-STORAGE SECTION.                                         
+       01 WS-G-FILE-STATUS.                                             
+          05 WS-FILE-STATUS1 PIC X(02).                                 
+             88 WFS1-SUCCESS VALUE '00'.                                
+             88 WFS1-EOF     VALUE '10'.                                
+          05 WS-FILE-STATUS2 PIC X(02).                                 
+             88 WFS2-SUCCESS VALUE '00'.                                
+             88 WFS2-EOF     VALUE '10'.                                
+       77 TI001-EOF PIC 9.                                              
+       77 WS-ACC-NUM PIC X(10).                                         
+       PROCEDURE DIVISION.                                              
+       0000-MAIN-PARA.                                                  
+            PERFORM 1000-INITIALIZATION-PARA                            
+              THRU 1000-INITIALIZATION-PARA-EXIT                        
+            PERFORM 2000-PROCESS-PARA                                   
+              THRU 2000-PROCESS-PARA-EXIT                               
+            PERFORM 9000-TERMINATION-PARA                               
+              THRU 9000-TERMINATION-PARA-EXIT.                          
+       0000-MAIN-PARA-EXIT.                                             
+             EXIT.                                                      
+       1000-INITIALIZATION-PARA.                                        
+      *     DISPLAY 'INTIALIZATION PARA'.                               
+       1000-INITIALIZATION-PARA-EXIT.                                   
+            EXIT.                                                       
+       2000-PROCESS-PARA.                                               
+            PERFORM 2100-FILE-OPEN-PARA                                 
+              THRU 2100-FILE-OPEN-PARA-EXIT                             
+            IF WFS1-SUCCESS                                             
+              PERFORM 2200-READ-PARA-SEQ                                
+                THRU 2200-READ-PARA-SEQ-EXIT                            
+      *     UNTIL WFS1-EOF                                              
+              PERFORM 2210-READ-PARA-RAN                                
+                THRU 2210-READ-PARA-RAN-EXIT                            
+              PERFORM 2220-READ-PARA-SKIP-SEQ                           
+                THRU 2220-READ-PARA-SKIP-SEQ-EXIT                       
+            END-IF.                                                     
+       2000-PROCESS-PARA-EXIT.                                          
+            EXIT.                                                       
+       2100-FILE-OPEN-PARA.                                             
+            OPEN INPUT TI001-INPUT                                      
+            EVALUATE TRUE                                               
+              WHEN WFS1-SUCCESS                                         
+               CONTINUE                                                 
+              WHEN OTHER                                                
+                DISPLAY "INPUT FILE OPEN FAILED"                        
+                DISPLAY 'FILE STATUS' WS-FILE-STATUS1                   
+            END-EVALUATE.                                               
+       2100-FILE-OPEN-PARA-EXIT.                                        
+            EXIT.                                                       
+       2200-READ-PARA-SEQ.                                              
+            DISPLAY "DISPLAYING ALL RECORDS IN THE FILE"                
+            READ TI001-INPUT NEXT AT END MOVE 1 TO TI001-EOF.           
+            PERFORM UNTIL TI001-EOF = 1                                 
+            PERFORM 2300-DISPLAY-PARA                                   
+            THRU 2300-DISPLAY-PARA-EXIT                                 
+            READ TI001-INPUT NEXT AT END MOVE 1 TO TI001-EOF            
+            END-READ                                                    
+            END-PERFORM.                                                
+       2200-READ-PARA-SEQ-EXIT.                                         
+            EXIT.                                                       
+       2210-READ-PARA-RAN.                                              
+            DISPLAY 'DISPLAYING 2ND RECORDS IN THE FILE'                
+            MOVE 'TTB1234568' TO TI001-ACC-NUM.                         
+            READ TI001-INPUT INVALID KEY DISPLAY 'RECORD NOT FOUND'.    
+            PERFORM 2300-DISPLAY-PARA                                   
+            THRU 2300-DISPLAY-PARA-EXIT.                                
+            DISPLAY 'DISPLAYING 4TH RECORDS IN THE FILE'                
+            MOVE 'TTB1234570' TO TI001-ACC-NUM.                         
+            READ TI001-INPUT INVALID KEY DISPLAY 'RECORD NOT FOUND'.    
+            PERFORM 2300-DISPLAY-PARA                                   
+            THRU 2300-DISPLAY-PARA-EXIT.                                
+       2210-READ-PARA-RAN-EXIT.                                         
+            EXIT.                                                       
+       2220-READ-PARA-SKIP-SEQ.                                         
+            DISPLAY 'DISPLAYING RECORDS FOR 5 TO 8 IN THE FILE'        
+            MOVE 'TTB1234572' TO TI001-ACC-NUM.                         
+            MOVE 0 TO TI001-EOF.                                        
+            START TI001-INPUT KEY IS EQUAL TO TI001-ACC-NUM             
+            INVALID KEY                                                 
+            PERFORM 9000-TERMINATION-PARA                               
+            THRU 9000-TERMINATION-PARA-EXIT.                            
+            READ TI001-INPUT NEXT AT END MOVE 1 TO TI001-EOF.           
+            PERFORM UNTIL TI001-EOF = 1                                 
+            PERFORM 2300-DISPLAY-PARA                                   
+            THRU 2300-DISPLAY-PARA-EXIT                                 
+            READ TI001-INPUT NEXT AT END MOVE 1 TO TI001-EOF           
+            END-READ                                                    
+            END-PERFORM.                                                
+       2220-READ-PARA-SKIP-SEQ-EXIT.                                    
+            EXIT.                                                       
+       2300-DISPLAY-PARA.                                               
+             DISPLAY  TI001-INPUT-RECORD.                               
+       2300-DISPLAY-PARA-EXIT.                                          
+             EXIT.                                                      
+       9000-TERMINATION-PARA.                                           
+             PERFORM 9100-CLOSE-PARA                                   
+              THRU 9100-CLOSE-PARA-EXIT.                                
+             STOP RUN.                                                  
+       9000-TERMINATION-PARA-EXIT.                                      
+             EXIT.                                                      
+       9100-CLOSE-PARA.                                                 
+             CLOSE TI001-INPUT                                          
+               EVALUATE TRUE                                            
+                WHEN WFS1-SUCCESS                                       
+                CONTINUE                                                
+                WHEN OTHER                                              
+                 DISPLAY 'INPUT FILE NOT CLOSED'                        
+                 DISPLAY WS-FILE-STATUS1                                
+               END-EVALUATE.                                            
+       9100-CLOSE-PARA-EXIT.                                            
+             EXIT.                                                      

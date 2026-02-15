@@ -1,0 +1,100 @@
+       IDENTIFICATION DIVISION.                                         
+       PROGRAM-ID. COBEX06.                                             
+       AUTHOR.  TEKMFDEV.                                               
+       ENVIRONMENT DIVISION.                                            
+       INPUT-OUTPUT SECTION.                                            
+       FILE-CONTROL.                                                    
+      *INPUT FILE                                                       
+           SELECT TI001-INPUT ASSIGN TO INPRRDS                         
+              ORGANIZATION IS RELATIVE                                  
+              ACCESS MODE IS DYNAMIC                                    
+              RELATIVE KEY IS WS-RRN-NUM                               
+              FILE STATUS IS WS-FILE-STATUS1.                           
+       DATA DIVISION.                                                   
+       FILE SECTION.                                                    
+       FD TI001-INPUT.                                                  
+       01 TI001-INPUT-RECORD.                                           
+          05 TI001-POLICY-NUM PIC X(05).                                
+          05 FILLER PIC X(01).                                          
+          05 TI001-POLICY-TYPE PIC X(20).                               
+          05 FILLER PIC X(01).                                          
+          05 TI001-POLICY-TERM PIC X(02).                               
+          05 FILLER PIC X(01).                                          
+          05 TI001-POLICY-STATUS PIC A(10).                             
+          05 FILLER PIC X(40).                                          
+       WORKING-STORAGE SECTION.                                        
+       01 WS-G-FILE-STATUS.                                             
+          05 WS-FILE-STATUS1 PIC X(02).                                 
+             88 WFS1-SUCCESS VALUE '00'.                                
+             88 WFS1-EOF     VALUE '10'.                                
+             88 WFS1-FILE-NOT-FND    VALUE '23'.                        
+             88 WFS1-DUP-KEY    VALUE '22'.                            
+             88 WFS1-INVAIID-REC-LGT VALUE '04'.                       
+       77 WS-RRN-NUM PIC 9(3).                                          
+       PROCEDURE DIVISION.                                             
+       0000-MAIN-PARA.                                                  
+            PERFORM 1000-INITIALIZATION-PARA                            
+              THRU 1000-INITIALIZATION-PARA-EXIT                        
+            PERFORM 2000-PROCESS-PARA                                   
+              THRU 2000-PROCESS-PARA-EXIT                               
+            PERFORM 9000-TERMINATION-PARA                               
+              THRU 9000-TERMINATION-PARA-EXIT.                          
+       0000-MAIN-PARA-EXIT.                                             
+             EXIT.                                                     
+       1000-INITIALIZATION-PARA.                                        
+      *     DISPLAY 'INTIALIZATION PARA'.                               
+       1000-INITIALIZATION-PARA-EXIT.                                   
+            EXIT.                                                       
+       2000-PROCESS-PARA.                                               
+            PERFORM 2100-FILE-OPEN-PARA                                 
+              THRU 2100-FILE-OPEN-PARA-EXIT                             
+            IF WFS1-SUCCESS                                             
+              PERFORM 2200-READ-PARA-RAN                                
+                THRU 2200-READ-PARA-RAN-EXIT                            
+            END-IF.                                                     
+       2000-PROCESS-PARA-EXIT.                                          
+            EXIT.                                                       
+       2100-FILE-OPEN-PARA.                                             
+            OPEN I-O TI001-INPUT                                        
+            EVALUATE TRUE                                               
+              WHEN WFS1-SUCCESS                                         
+               CONTINUE                                                 
+              WHEN OTHER                                                
+                DISPLAY "INPUT FILE OPEN FAILED"                        
+                DISPLAY 'FILE STATUS' WS-FILE-STATUS1                   
+            END-EVALUATE.                                               
+       2100-FILE-OPEN-PARA-EXIT.                                       
+            EXIT.                                                       
+       2200-READ-PARA-RAN.                                              
+            MOVE '007' TO WS-RRN-NUM                                    
+            READ TI001-INPUT  INVALID KEY                               
+            DISPLAY 'RECORD NOT FOUND'                                  
+            PERFORM 9000-TERMINATION-PARA                               
+            THRU 9000-TERMINATION-PARA-EXIT.                            
+            PERFORM 2300-DELETE-PARA                                    
+            THRU 2300-DELETE-PARA-EXIT.                                 
+       2200-READ-PARA-RAN-EXIT.                                         
+            EXIT.                                                       
+       2300-DELETE-PARA.                                                
+             DELETE  TI001-INPUT RECORD NOT INVALID KEY                 
+             DISPLAY 'RECORD DELETED'                                  
+             END-DELETE.                                                
+       2300-DELETE-PARA-EXIT.                                           
+             EXIT.                                                      
+       9000-TERMINATION-PARA.                                           
+             PERFORM 9100-CLOSE-PARA                                    
+              THRU 9100-CLOSE-PARA-EXIT.                                
+             STOP RUN.                                                  
+       9000-TERMINATION-PARA-EXIT.                                      
+             EXIT.                                                      
+       9100-CLOSE-PARA.                                                 
+             CLOSE TI001-INPUT                                          
+               EVALUATE TRUE                                            
+                WHEN WFS1-SUCCESS                                       
+                CONTINUE                                                
+                WHEN OTHER                                              
+                 DISPLAY 'INPUT FILE NOT CLOSED'                        
+                 DISPLAY WS-FILE-STATUS1                                
+               END-EVALUATE.                                            
+       9100-CLOSE-PARA-EXIT.                                            
+             EXIT.  

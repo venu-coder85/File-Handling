@@ -1,0 +1,9 @@
+//TECN091Y JOB NOTIFY=&SYSUID,CLASS=A,                                  
+//             MSGCLASS=X,MSGLEVEL=(1,1)                                
+//JOBLIB   DD DSN=TECN091.MYLIB.LOADLIB,DISP=SHR                        
+//TECN091U EXEC PGM=COBEX03
+//SYSOUT   DD SYSOUT=*                                                  
+//SYSPRINT DD SYSOUT=*                                                  
+//INCUSPS DD DSN=TECN091.MYDATA.COB05.PS1C,DISP=SHR 
+//OUTKSDS DD DSN=TECN091.MYDATA.OUTPUT.KSDS,DISP=OLD
+//SYSIN DD DUMMY                                                        

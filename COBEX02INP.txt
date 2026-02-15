@@ -1,0 +1,12 @@
+TTB1234567 KANNAN              GOOD      10000                                 
+TTB1234568 RAVI SHANKAR        AVERAGE   15000                                 
+TTB1234569 TEEJA SHREE         GOOD      10000                                 
+TTB1234570 GOKUL RAJ           LOW       10000                                 
+TTB1234572 MOHAMAD ERASATH     LOW       12000                                 
+TTB1234573 MUBRAK              AVERAGE   10000                                 
+TTB1234575 KANNAN              AVERAGE   10000                                 
+TTB1234576 RAHUL RAJ           LOW       10000                                 
+TTB1234577 SREE VIDYA          GOOD      08000                                 
+TTB1234578 PRIYA               AVERAGE   06000                                 
+TTB1234579 ARUN KUMAR          GOOD      09000                                 
+TTB1234580 MEENA               LOW       07000      
